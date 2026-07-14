@@ -13,19 +13,13 @@ return new class extends Migration
     {
         Schema::create('appointments', function (Blueprint $table) {
 
-            $table->id();
+            $table->uuid('id')->primary();
 
             $table->uuid('user_id');
             $table->foreign('user_id')
                 ->references('id')
                 ->on('users')
                 ->onDelete('cascade');
-            $table->uuid('doctor_id');
-            $table->foreign('doctor_id')
-                ->references('id')
-                ->on('users')
-                ->onDelete('cascade');
-
             $table->uuid('availability_id');
             $table->foreign('availability_id')
                 ->references('id')
