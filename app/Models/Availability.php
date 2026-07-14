@@ -20,4 +20,8 @@ class Availability extends Authenticatable
 
     protected $fillable = ['date','active','remaining_slots'];
     
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class);
+    }
 }

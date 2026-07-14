@@ -11,7 +11,10 @@ use App\Models\Produit;
 use App\Models\Type;
 use Illuminate\Support\Facades\File;
 use App\Models\Appointment;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
 class AppointmentController extends Controller
 {
     /**
@@ -29,14 +32,15 @@ class AppointmentController extends Controller
     public function create()
     {
         // $disabledDates = ['2026-07-15', '2026-07-18' ,'2026-07-21'];
-        $disabledDates2 = Availability::whereIn('date', function ($query) {
+        $disabledDates = Availability::whereIn('date', function ($query) {
                 $query->select('date')
                     ->from('appointments')
                     ->groupBy('date')
                     ->havingRaw('COUNT(*) >= 3');})->pluck('date')->toArray();
-        return view('admin.appointments.form', [
+        $availabilties = Availability::whereDoesntHave('appointments')->delete();
+            return view('admin.appointments.form', [
             'appointment' => new Appointment(),
-            'disabledDates' => $disabledDates2,
+            'disabledDates' => $disabledDates,
             // 'types' => Type::pluck('name', 'id'),
         ]);
     }
@@ -47,13 +51,14 @@ class AppointmentController extends Controller
     public function store(Request $request)
     {
         $request['user_id'] = auth()->id();
-
         $data = $request->validate([
             'date' => ['required','date','after_or_equal:today'],
             'user_id' => ['required', 'exists:users,id'],
             'time' => ['required', 'date_format:H:i'],
             'address' => ['required', 'string'],
             'meeting_link' => ['nullable', 'string'],
+            'longitude' => ['required', 'numeric'],
+            'latitude' => ['required', 'numeric'],
             ]);
         if (\Carbon\Carbon::parse($request['date'] . ' ' . $request['time'])->isPast()) {
                throw ValidationException::withMessages(['time' => 'Veuillez choisir une heure qui n\'est pas dans le passé.'
@@ -78,8 +83,14 @@ class AppointmentController extends Controller
                 'active' => $availability + 1 <= 3,
             ]);
             $data['availability_id'] = $availability->id;
-            $data['status'] = 'pending';
+            // $data    ['status'] = 'pending';
+            $user = Auth::user()->id;
+            $user = User::where('id', $user)->update([
+                'longitude' => $data['longitude'],
+                'latitude' => $data['latitude'],
+            ]);
         $appointment = Appointment::create($data);
+
         // $appointment->types()->sync($request->validated('types'));
         return to_route('admin.appointments.index')->with('success', 'Le rendez-vous a été créé');
     }
@@ -91,8 +102,22 @@ class AppointmentController extends Controller
      */
     public function edit(Request $request, Appointment $appointment)
     {
+        $disabledDates = Availability::whereIn('date', function ($query) {
+                $query->select('date')
+                    ->from('appointments')
+                    ->groupBy('date')
+                    ->havingRaw('COUNT(*) >= 3');})->pluck('date')->toArray();
+        // $availabilties = Availability::whereDoesntHave('appointments')->delete();
+
         return view('admin.appointments.form', [
             'appointment' => $appointment,
+            'disabledDates' => $disabledDates,
+            'statuses' => [
+                "pending" => "En attente",
+                "accepted" => "Accepté",
+                "rejected" => "Rejeté",
+                "cancelled" => "Annulé",
+                "completed" => "Terminé"]
             // 'types' => Type::pluck('name', 'id'),
         ]);
     }
@@ -102,7 +127,14 @@ class AppointmentController extends Controller
      */
     public function update(Request $request, Appointment $appointment)
     {
-        $data = $request->validated();
+        $request['user_id'] = auth()->id();
+        $data = $request->validate(['date' => ['required','date'],//'after_or_equal:today'
+            'user_id' => ['required', 'exists:users,id'],
+            'time' => ['required', 'date_format:H:i'],
+            'address' => ['required', 'string'],
+            'meeting_link' => ['nullable', 'string'],
+            'status' => ['required', 'in:pending,accepted,rejected,cancelled,completed']
+            ]);
         $appointment->update($data);
         return to_route('admin.appointments.index')->with('success', 'Le rendez-vous a été mis à jour');
     }

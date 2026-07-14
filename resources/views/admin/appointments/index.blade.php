@@ -3,27 +3,24 @@
 @section('title')
 
 @section('content')
-<style>
-    body {
-        background-color: #F2F2F2;
-    }
-</style>
-@php
-    if (Auth::user()->role == "doctor"){
-        $titre = "Docteur";
-    }else{
-        $titre = "Patient";
-    }
-@endphp
-<a href="{{ route('admin.appointments.create') }}" class="btn btn-outline-success col-4 m-3">Ajouter un rendez-vous</a>
-<div class="card shadow">
+    <style>
+        body {
+            background-color: #F2F2F2;
+        }
+    </style>
+    @php
+        if (Auth::user()->role == "doctor"){
+            $titre = "Docteur";
+        }else{
+            $titre = "Patient";
+        }
+    @endphp
+    <a href="{{ route('admin.appointments.create') }}" class="btn btn-outline-success col-4 m-3">Ajouter un rendez-vous</a>
+    <div class="card shadow">
     
     <div class="card-header bg-success text-white">
         <h1>Liste des rendez-vous</h1>
         
-    </div>
-    <div class="d-flex justify-content-between align-items-center">
-
     </div>
    
         @error('error')
@@ -53,7 +50,19 @@
                 <td>{{ $appointment->user->name }}</td>
                 <td>{{ $appointment->date }}</td>
                 <td>{{ $appointment->time }}</td>
-                <td>{{ $appointment->status }}</td>
+                <td>
+                    @if($appointment->status == 'pending')
+                        <span class="badge bg-warning text-dark">En attente</span>
+                    @elseif($appointment->status == 'accepted')
+                        <span class="badge bg-success">Accepté</span>
+                    @elseif($appointment->status == 'cancelled')
+                        <span class="badge bg-danger">Annulé</span>
+                    @elseif($appointment->status == 'completed')
+                        <span class="badge bg-primary">Terminé</span>
+                    @elseif($appointment->status == 'rejected')
+                        <span class="badge bg-danger">Rejeté</span>
+                    @endif
+                </td>
                 <td></td>
                 <td>
                     <a href="{{ route('admin.appointments.edit', $appointment->id) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
