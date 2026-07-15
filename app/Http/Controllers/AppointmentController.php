@@ -23,7 +23,7 @@ class AppointmentController extends Controller
     public function index()
     {   
         return view("admin.appointments.index",
-    ["appointments" => Appointment::orderBy('created_at', 'desc')->paginate(25) ]);
+        ["appointments" => Appointment::orderBy('created_at', 'desc')->paginate(25) ]);
     }
 
     /**

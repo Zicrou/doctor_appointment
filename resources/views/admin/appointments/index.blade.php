@@ -18,10 +18,10 @@
     <a href="{{ route('admin.appointments.create') }}" class="btn btn-outline-success col-4 m-3">Ajouter un rendez-vous</a>
     <div class="card shadow">
     
-    <div class="card-header bg-success text-white">
-        <h1>Liste des rendez-vous</h1>
-        
-    </div>
+        <div class="card-header bg-success text-white">
+            <h1>Liste des rendez-vous</h1>
+            
+        </div>
    
         @error('error')
             <div class="alert alert-danger">
