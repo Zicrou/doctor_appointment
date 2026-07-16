@@ -24,9 +24,9 @@
                 <label class="form-label">Votre adresse</label>
                 <input type="text" id="address" name="address" class="form-control" placeholder="Ex: Dakar, Senegal" value="{{ $appointment->address }}">
             </div>
-            @if (Auth::user()->role == "doctor" && $appointment->exists)
+            @if (Auth::user()->role != "user" && $appointment->exists)
                  <div class="col-12 col-lg-6 mb-3">
-                    @include('shared.selectStatus', ['class' => '', 'name' => 'status', 'label' => 'Statut', 'value' => $statuses, 'disabled' => true, 'multiple' => false])
+                    @include('shared.selectStatus', ['class' => '', 'name' => 'status', 'label' => 'Status', 'value' => $statuses, 'disabled' => true, 'multiple' => false])
                 </div>
             @endif
             <div class="col-12 col-lg-6 mt-3">

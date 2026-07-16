@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProduitFormRequest;
 use App\Models\Availability;
-use App\Models\Produit;
-use App\Models\Type;
 use Illuminate\Support\Facades\File;
 use App\Models\Appointment;
 use App\Models\User;
@@ -23,7 +21,7 @@ class AppointmentController extends Controller
     public function index()
     {   
         return view("admin.appointments.index",
-        ["appointments" => Appointment::orderBy('created_at', 'desc')->paginate(25) ]);
+        ["appointments" => Appointment::orderBy('created_at', 'desc')->paginate(1) ]);
     }
 
     /**
@@ -41,7 +39,6 @@ class AppointmentController extends Controller
             return view('admin.appointments.form', [
             'appointment' => new Appointment(),
             'disabledDates' => $disabledDates,
-            // 'types' => Type::pluck('name', 'id'),
         ]);
     }
 
@@ -91,8 +88,7 @@ class AppointmentController extends Controller
             ]);
         $appointment = Appointment::create($data);
 
-        // $appointment->types()->sync($request->validated('types'));
-        return to_route('admin.appointments.index')->with('success', 'Le rendez-vous a été créé');
+        return to_route('dashboard')->with('success', 'Le rendez-vous a été créé');
     }
 
     
@@ -117,8 +113,8 @@ class AppointmentController extends Controller
                 "accepted" => "Accepté",
                 "rejected" => "Rejeté",
                 "cancelled" => "Annulé",
-                "completed" => "Terminé"]
-            // 'types' => Type::pluck('name', 'id'),
+                "complete" => "Terminé"
+            ]
         ]);
     }
 
@@ -127,16 +123,20 @@ class AppointmentController extends Controller
      */
     public function update(Request $request, Appointment $appointment)
     {
-        $request['user_id'] = auth()->id();
-        $data = $request->validate(['date' => ['required','date'],//'after_or_equal:today'
-            'user_id' => ['required', 'exists:users,id'],
-            'time' => ['required', 'date_format:H:i'],
-            'address' => ['required', 'string'],
-            'meeting_link' => ['nullable', 'string'],
-            'status' => ['required', 'in:pending,accepted,rejected,cancelled,completed']
-            ]);
+        $request['user_id'] = $appointment->user_id;
+        $data = $request->validate([
+        'date' => ['required','date'],//'after_or_equal:today'
+        'user_id' => ['required', 'exists:users,id'],
+        'time' => ['required', 'date_format:H:i'],
+        'address' => ['required', 'string'],
+        'meeting_link' => ['nullable', 'string'],
+        'status' => ['string', 'required', 'in:pending,accepted,rejected,cancelled,complete'],
+        'longitude' => ['required', 'numeric'],
+        'latitude' => ['required', 'numeric'],
+        ]);
         $appointment->update($data);
-        return to_route('admin.appointments.index')->with('success', 'Le rendez-vous a été mis à jour');
+        
+        return to_route('dashboard')->with('success', 'Le rendez-vous a été mis à jour');
     }
 
     /**
